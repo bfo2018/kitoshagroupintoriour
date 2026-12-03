@@ -9,10 +9,9 @@ const nextConfig: NextConfig = {
       },
     ],
   },
-  // model-viewer is a web component — transpile for App Router
-  transpilePackages: ["@google/model-viewer", "next-sanity"],
+  transpilePackages: ["next-sanity"],
   experimental: {
-    optimizePackageImports: ["lucide-react", "framer-motion"],
+    optimizePackageImports: ["lucide-react"],
   },
 };
 

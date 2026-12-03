@@ -1,143 +1,120 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
 import dynamic from "next/dynamic";
+import Image from "next/image";
 import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
 
-import { HeroSkeleton } from "@/components/home/hero-skeleton";
-import { usePersonalization } from "@/components/providers/personalization-provider";
-import { MagneticButton } from "@/components/ui/magnetic-button";
+import { HeroErrorBoundary } from "@/components/home/hero-error-boundary";
 import { Button } from "@/components/ui/button";
-import type { Category } from "@/types";
+import { useCanRun3D } from "@/hooks/use-can-run-3d";
+import { useIdleReady } from "@/hooks/use-idle-ready";
 
-const HeroScene = dynamic(() => import("@/components/home/hero-scene"), {
+const Hero3D = dynamic(() => import("@/components/home/Hero3D"), {
   ssr: false,
-  loading: () => <HeroSkeleton />,
+  loading: () => null,
 });
 
-const ease = [0.22, 1, 0.36, 1] as const;
+/**
+ * Poster-first LCP hero (hotel photo). Optional home-only 3D fades in after idle.
+ */
+export function Hero() {
+  const canRun3D = useCanRun3D();
+  const idleReady = useIdleReady(1800);
+  const sectionRef = useRef<HTMLElement>(null);
+  const [inView, setInView] = useState(true);
+  const [threeReady, setThreeReady] = useState(false);
+  const [allowCanvas, setAllowCanvas] = useState(false);
 
-function Reveal({
-  children,
-  delay = 0,
-  className,
-}: {
-  children: React.ReactNode;
-  delay?: number;
-  className?: string;
-}) {
-  const reduce = useReducedMotion();
+  useEffect(() => {
+    const node = sectionRef.current;
+    if (!node) return;
+    const io = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting),
+      { rootMargin: "80px", threshold: 0.05 },
+    );
+    io.observe(node);
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!inView) {
+      setAllowCanvas(false);
+      setThreeReady(false);
+      return;
+    }
+    if (canRun3D && idleReady) setAllowCanvas(true);
+  }, [canRun3D, idleReady, inView]);
+
+  const showCanvas = allowCanvas && inView && canRun3D === true;
 
   return (
-    <motion.div
-      className={className}
-      initial={reduce ? false : { opacity: 0, y: 28 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.85, delay, ease }}
+    <section
+      ref={sectionRef}
+      className="relative -mt-16 flex min-h-dvh items-end overflow-hidden bg-bg text-text md:-mt-20"
     >
-      {children}
-    </motion.div>
-  );
-}
-
-type HeroProps = {
-  categories?: Category[];
-};
-
-export function Hero({ categories = [] }: HeroProps) {
-  const reduceMotion = useReducedMotion() ?? false;
-  const { preferredCategory, trackInterest } = usePersonalization();
-  const focus =
-    preferredCategory ||
-    categories[0] ||
-    null;
-
-  const headline = focus
-    ? `${focus.shortTitle} packages, priced instantly.`
-    : "Design Your Space. See Your Price. Instantly.";
-
-  const support = focus
-    ? focus.tagline
-    : "Complete furniture packages for hotels, cabins, hospitals, schools, and offices — explored in 3D, priced transparently in INR.";
-
-  const exploreHref = focus
-    ? `/category/${focus.slug}`
-    : "/#categories";
-
-  return (
-    <section className="relative -mt-16 flex min-h-dvh items-end overflow-hidden md:-mt-20">
       <div className="absolute inset-0 z-0">
-        {reduceMotion ? (
-          <HeroSkeleton />
-        ) : (
-          <HeroScene reduceMotion={false} />
-        )}
-      </div>
-
-      {focus && (
+        <Image
+          src="/images/hero-poster.webp"
+          alt="Furnished hotel room package"
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover"
+          style={{
+            opacity: threeReady ? 0 : 1,
+            transition: "opacity 400ms ease",
+          }}
+        />
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-0 z-[1] opacity-50 mix-blend-screen transition-opacity duration-700"
-          style={{ background: focus.atmosphere }}
+          className="absolute inset-0 bg-accent/10"
+          style={{ opacity: threeReady ? 0 : 1 }}
         />
+      </div>
+
+      {showCanvas && (
+        <HeroErrorBoundary fallback={null}>
+          <div className="absolute inset-0 z-[1]">
+            <Hero3D
+              visible={threeReady}
+              onFirstFrame={() => setThreeReady(true)}
+            />
+          </div>
+        </HeroErrorBoundary>
       )}
 
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-t from-background via-background/55 to-background/20"
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-y-0 left-0 z-[1] w-full bg-gradient-to-r from-background/80 via-background/25 to-transparent md:w-3/5"
+        className="pointer-events-none absolute inset-0 z-[2] scrim"
       />
 
       <div className="relative z-10 mx-auto w-full max-w-7xl px-5 pb-16 pt-28 md:px-8 md:pb-24 md:pt-32">
-        {focus && (
-          <Reveal>
-            <p className="mb-3 inline-flex items-center rounded-full border border-accent/30 bg-background/40 px-3 py-1 text-[10px] uppercase tracking-[0.2em] text-accent backdrop-blur-md">
-              Personalised for {focus.shortTitle}
-            </p>
-          </Reveal>
-        )}
-
-        <Reveal delay={focus ? 0.06 : 0}>
-          <p className="font-display text-[clamp(2.5rem,7vw,5.5rem)] leading-[0.92] tracking-tight text-accent">
+        <div className="relative max-w-3xl">
+          <p className="relative font-display text-[clamp(2.5rem,7vw,5.5rem)] leading-[0.92] tracking-tight text-on-scrim">
             Kitosha
           </p>
-        </Reveal>
-
-        <Reveal delay={0.12}>
-          <h1 className="mt-4 max-w-3xl font-display text-[clamp(1.65rem,4.2vw,3.25rem)] leading-[1.08] tracking-tight text-foreground">
-            {headline}
+          <h1 className="relative mt-4 font-display text-[clamp(1.65rem,4.2vw,3.15rem)] leading-[1.08] tracking-tight text-on-scrim">
+            Complete furniture design, with transparent pricing
           </h1>
-        </Reveal>
-
-        <Reveal delay={0.22}>
-          <p className="mt-5 max-w-md text-sm leading-relaxed text-muted md:text-base">
-            {support}
+          <p className="relative mt-5 max-w-md text-sm leading-relaxed text-on-scrim-muted md:text-base">
+            Packages for hotels, cabins, hospitals, schools, and offices —
+            priced clearly in INR, ex-GST.
           </p>
-        </Reveal>
-
-        <Reveal delay={0.34} className="mt-9 flex flex-wrap items-center gap-3">
-          <MagneticButton
-            href={exploreHref}
-            onClick={() => {
-              if (focus) trackInterest(focus.slug, 2);
-            }}
-          >
-            {focus ? `Explore ${focus.shortTitle}` : "Explore Designs"}
-          </MagneticButton>
-          <Button
-            asChild
-            variant="outline"
-            size="lg"
-            className="rounded-full border-white/20 bg-background/30 backdrop-blur-sm"
-          >
-            <Link href="#start-project" data-cursor="magnetic">
-              Talk to Our Team
-            </Link>
-          </Button>
-        </Reveal>
+          <div className="relative mt-9 flex flex-wrap items-center gap-3">
+            <Button asChild size="lg">
+              <Link href="/#categories">Explore Designs</Link>
+            </Button>
+            <Button
+              asChild
+              variant="outline"
+              size="lg"
+              className="border-on-scrim/30 text-on-scrim hover:bg-on-scrim/10"
+            >
+              <Link href="/#start-project">Get a Quote</Link>
+            </Button>
+          </div>
+        </div>
       </div>
     </section>
   );

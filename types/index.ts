@@ -31,7 +31,7 @@ export type SanityImage = {
 };
 
 export type Model3D = {
-  /** GLB/GLTF URL for R3F and model-viewer. */
+  /** Optional GLB/GLTF URL for a future hero RoomModel swap. */
   url: string;
   poster?: string;
   iosSrc?: string;
@@ -66,6 +66,22 @@ export type FurnitureHotspot = {
   z: number;
 };
 
+/** 2D pin on a gallery image — x/y are percentages (0–100). */
+export type FurniturePin = {
+  imageIndex: number;
+  x: number;
+  y: number;
+};
+
+export type FurnitureDimensions = {
+  /** Width in cm */
+  w: number;
+  /** Depth in cm */
+  d: number;
+  /** Height in cm */
+  h: number;
+};
+
 export type FurnitureItem = {
   id: string;
   name: string;
@@ -73,7 +89,11 @@ export type FurnitureItem = {
   quantity: number;
   unitPriceExGst: number;
   specs?: string;
+  dimensions?: FurnitureDimensions;
+  /** PLACEHOLDER: replace with client-confirmed lead times */
+  leadTimeDays?: { min: number; max: number };
   hotspot?: FurnitureHotspot;
+  pin?: FurniturePin;
 };
 
 export type Design = {

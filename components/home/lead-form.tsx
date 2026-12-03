@@ -49,7 +49,7 @@ export function LeadForm({ categories }: LeadFormProps) {
         className="rounded-2xl border border-accent/30 bg-accent/10 p-8 text-center"
         role="status"
       >
-        <p className="font-display text-2xl text-foreground">
+        <p className="font-display text-2xl text-text">
           Enquiry received
         </p>
         <p className="mt-2 text-sm text-muted">
@@ -68,7 +68,7 @@ export function LeadForm({ categories }: LeadFormProps) {
   }
 
   const fieldClass =
-    "w-full rounded-xl border border-white/10 bg-background/50 px-4 py-3 text-sm text-foreground outline-none transition-colors placeholder:text-muted/60 focus:border-accent/50 focus:ring-1 focus:ring-accent/40";
+    "w-full rounded-xl border border-border bg-bg/50 px-4 py-3 text-sm text-text outline-none transition-colors placeholder:text-muted/60 focus:border-accent/50 focus:ring-1 focus:ring-accent/40";
 
   return (
     <form
@@ -168,7 +168,7 @@ function Field({
       </span>
       {children}
       {error ? (
-        <span className="block text-xs text-copper" role="alert">
+        <span className="block text-xs text-secondary" role="alert">
           {error}
         </span>
       ) : null}

@@ -8,30 +8,33 @@ import {
   View,
   pdf,
 } from "@react-pdf/renderer";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { SITE } from "@/lib/constants";
 import { formatINR, getPriceBreakdown } from "@/lib/format";
 import { getLivePackagePrice } from "@/lib/pricing";
+import { THEMES } from "@/lib/themes";
 import type { Design, FinishOption } from "@/types";
+
+const ivory = THEMES.ivory;
 
 const styles = StyleSheet.create({
   page: {
     padding: 40,
     fontSize: 11,
     fontFamily: "Helvetica",
-    color: "#1a1a1a",
+    color: ivory.text,
   },
-  brand: { fontSize: 18, marginBottom: 4, color: "#B87333" },
+  brand: { fontSize: 18, marginBottom: 4, color: ivory.price },
   title: { fontSize: 16, marginTop: 16, marginBottom: 6 },
-  muted: { color: "#666", marginBottom: 2 },
+  muted: { color: ivory.muted, marginBottom: 2 },
   row: {
     flexDirection: "row",
     justifyContent: "space-between",
     paddingVertical: 4,
     borderBottomWidth: 1,
-    borderBottomColor: "#eee",
+    borderBottomColor: ivory.border,
   },
   total: { marginTop: 16, fontSize: 13 },
 });
@@ -89,9 +92,15 @@ function QuoteDocument({
 type QuotePdfButtonProps = {
   design: Design;
   finish: FinishOption;
+  /** When true, start generating as soon as the lazy chunk mounts. */
+  autoGenerate?: boolean;
 };
 
-export function QuotePdfButton({ design, finish }: QuotePdfButtonProps) {
+export function QuotePdfButton({
+  design,
+  finish,
+  autoGenerate = false,
+}: QuotePdfButtonProps) {
   const [busy, setBusy] = useState(false);
 
   const download = async () => {
@@ -110,6 +119,12 @@ export function QuotePdfButton({ design, finish }: QuotePdfButtonProps) {
       setBusy(false);
     }
   };
+
+  useEffect(() => {
+    if (!autoGenerate) return;
+    void download();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- one-shot on mount
+  }, [autoGenerate]);
 
   return (
     <Button

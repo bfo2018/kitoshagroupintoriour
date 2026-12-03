@@ -49,6 +49,7 @@ export const mockFeaturedProjects: FeaturedProject[] = [
     beforeTone: "linear-gradient(145deg, #1a1a1c 0%, #2a2622 100%)",
     afterTone:
       "linear-gradient(145deg, #1c1814 0%, #3d3226 45%, #c8a96a33 100%)",
+    afterImage: "/images/projects/jaipur-after.jpg",
     span: "large",
   },
   {
@@ -62,6 +63,7 @@ export const mockFeaturedProjects: FeaturedProject[] = [
     beforeTone: "linear-gradient(160deg, #121410 0%, #1e2418 100%)",
     afterTone:
       "linear-gradient(160deg, #141810 0%, #2c3a24 50%, #b8733333 100%)",
+    afterImage: "/images/projects/lonavala-after.jpg",
     span: "medium",
   },
   {
@@ -75,6 +77,7 @@ export const mockFeaturedProjects: FeaturedProject[] = [
     beforeTone: "linear-gradient(150deg, #141618 0%, #1c2228 100%)",
     afterTone:
       "linear-gradient(150deg, #161a1e 0%, #243038 55%, #f5f2ec22 100%)",
+    afterImage: "/images/projects/pune-after.jpg",
     span: "tall",
   },
   {
@@ -88,6 +91,7 @@ export const mockFeaturedProjects: FeaturedProject[] = [
     beforeTone: "linear-gradient(135deg, #101012 0%, #1a1a20 100%)",
     afterTone:
       "linear-gradient(135deg, #12141a 0%, #2a2430 50%, #c8a96a28 100%)",
+    afterImage: "/images/projects/bengaluru-after.jpg",
     span: "medium",
   },
 ];

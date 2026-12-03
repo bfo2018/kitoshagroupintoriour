@@ -1,0 +1,17 @@
+{
+  "date": "2026-12-03",
+  "firstLoadJS": {
+    "/": { "route": "44.1 kB", "firstLoad": "166 kB" },
+    "/category/[slug]": { "route": "4.87 kB", "firstLoad": "127 kB" },
+    "/category/[slug]/[design]": { "route": "5.78 kB", "firstLoad": "128 kB" },
+    "shared": "103 kB"
+  },
+  "lighthouseMobile": {
+    "/": { "performance": 87, "accessibility": 91 },
+    "/category/offices": { "performance": 100, "accessibility": 94 },
+    "/category/offices/atelier-workspace": { "performance": 96, "accessibility": 93 }
+  },
+  "routes": ["/", "/category/[slug]", "/category/[slug]/[design]", "/hotel/room", "/studio", "/api/assistant", "/api/catalogue"],
+  "components": 39,
+  "notes": ["Hero3D temporarily poster-only — restore in Part 1", "exceljs not installed — confirm before Part 4", "Featured projects lack beforeImage"]
+}

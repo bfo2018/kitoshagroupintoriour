@@ -19,8 +19,9 @@ export function whatsappLink(message: string): string {
 
 export const NAV_LINKS = [
   { href: "/#categories", label: "Categories" },
-  { href: "/about", label: "About" },
-  { href: "/contact", label: "Contact" },
+  { href: "/projects", label: "Projects" },
+  { href: "/how-we-work", label: "How we work" },
+  { href: "/faq", label: "FAQ" },
 ] as const;
 
 export const FOOTER_LINKS = {
@@ -32,8 +33,11 @@ export const FOOTER_LINKS = {
     { href: "/category/offices", label: "Offices" },
   ],
   company: [
-    { href: "/about", label: "About" },
-    { href: "/contact", label: "Contact" },
+    { href: "/projects", label: "Projects" },
+    { href: "/how-we-work", label: "How we work" },
+    { href: "/warranty-and-support", label: "Warranty & support" },
+    { href: "/faq", label: "FAQ" },
+    { href: "/book-site-visit", label: "Book site visit" },
     { href: "/#start-project", label: "Send Enquiry" },
   ],
 } as const;

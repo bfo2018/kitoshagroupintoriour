@@ -30,7 +30,7 @@ export const mockCategories: Category[] = [
     heroImage: img("/images/categories/hotel-rooms.jpg", "Luxury hotel room"),
     designCount: 5,
     atmosphere:
-      "radial-gradient(ellipse at 70% 40%, rgba(200,169,106,0.35), transparent 55%), linear-gradient(160deg, #1a1410 0%, #0B0B0C 70%)",
+      "radial-gradient(ellipse at 70% 40%, rgba(200,169,106,0.35), transparent 55%), linear-gradient(160deg, var(--raised) 0%, var(--bg) 75%)",
   },
   {
     _id: "cat-cabins",
@@ -43,7 +43,7 @@ export const mockCategories: Category[] = [
     heroImage: img("/images/categories/cabins.jpg", "Modern cabin interior"),
     designCount: 5,
     atmosphere:
-      "radial-gradient(ellipse at 30% 60%, rgba(184,115,51,0.32), transparent 50%), linear-gradient(150deg, #121810 0%, #0B0B0C 75%)",
+      "radial-gradient(ellipse at 30% 60%, rgba(184,115,51,0.32), transparent 50%), linear-gradient(160deg, var(--raised) 0%, var(--bg) 75%)",
   },
   {
     _id: "cat-hospitals",
@@ -56,7 +56,7 @@ export const mockCategories: Category[] = [
     heroImage: img("/images/categories/hospitals.jpg", "Hospital room package"),
     designCount: 5,
     atmosphere:
-      "radial-gradient(ellipse at 60% 30%, rgba(180,200,210,0.22), transparent 50%), linear-gradient(155deg, #101418 0%, #0B0B0C 70%)",
+      "radial-gradient(ellipse at 60% 30%, rgba(180,200,210,0.22), transparent 50%), linear-gradient(160deg, var(--raised) 0%, var(--bg) 75%)",
   },
   {
     _id: "cat-schools",
@@ -69,7 +69,7 @@ export const mockCategories: Category[] = [
     heroImage: img("/images/categories/schools.jpg", "Modern school classroom"),
     designCount: 5,
     atmosphere:
-      "radial-gradient(ellipse at 40% 40%, rgba(200,169,106,0.2), transparent 55%), linear-gradient(145deg, #16140e 0%, #0B0B0C 72%)",
+      "radial-gradient(ellipse at 40% 40%, rgba(200,169,106,0.2), transparent 55%), linear-gradient(160deg, var(--raised) 0%, var(--bg) 75%)",
   },
   {
     _id: "cat-offices",
@@ -82,7 +82,7 @@ export const mockCategories: Category[] = [
     heroImage: img("/images/categories/offices.jpg", "Commercial office"),
     designCount: 5,
     atmosphere:
-      "radial-gradient(ellipse at 75% 55%, rgba(184,115,51,0.28), transparent 52%), linear-gradient(165deg, #14121a 0%, #0B0B0C 68%)",
+      "radial-gradient(ellipse at 75% 55%, rgba(184,115,51,0.28), transparent 52%), linear-gradient(160deg, var(--raised) 0%, var(--bg) 75%)",
   },
 ];
 
@@ -124,14 +124,34 @@ const defaultFinishes = (prefix: string): FinishOption[] => [
   },
 ];
 
+/** Spread pins across the hero image when CMS pin coords are missing. */
+const DEFAULT_PIN_SLOTS = [
+  { x: 28, y: 55 },
+  { x: 62, y: 42 },
+  { x: 48, y: 68 },
+  { x: 78, y: 58 },
+  { x: 18, y: 40 },
+  { x: 72, y: 30 },
+] as const;
+
 function furniture(
   items: Array<Omit<FurnitureItem, "id"> & { id?: string }>,
   prefix: string,
 ): FurnitureItem[] {
-  return items.map((item, index) => ({
-    ...item,
-    id: item.id ?? `${prefix}-item-${index + 1}`,
-  }));
+  return items.map((item, index) => {
+    const slot = DEFAULT_PIN_SLOTS[index % DEFAULT_PIN_SLOTS.length];
+    return {
+      ...item,
+      id: item.id ?? `${prefix}-item-${index + 1}`,
+      // PLACEHOLDER: replace with client-confirmed lead times
+      leadTimeDays: item.leadTimeDays ?? { min: 14, max: 28 },
+      pin: item.pin ?? {
+        imageIndex: 0,
+        x: slot.x,
+        y: slot.y,
+      },
+    };
+  });
 }
 
 type DesignSeed = {
@@ -209,7 +229,7 @@ const hotelSeeds: DesignSeed[] = [
     deliveryDays: 49,
     features: ["King platform bed", "Wardrobe wall", "Lounge sofa", "Work desk"],
     specs: ["Room size 28–36 sq.m", "AC-friendly materials", "Fire-retardant fabrics"],
-    tone: "#1a1410",
+    tone: "var(--raised)",
     featured: true,
     furniture: [
       { name: "King Platform Bed", material: "Oak veneer", quantity: 1, unitPriceExGst: 1_25_000, specs: "180×200 cm", hotspot: { x: -0.9, y: 0.7, z: -1.4 } },
@@ -309,7 +329,7 @@ const cabinSeeds: DesignSeed[] = [
     deliveryDays: 63,
     features: ["Built-in banquette", "Loft ladder", "Kitchenette"],
     specs: ["Cabin footprint 24–32 sq.m", "Exterior-grade sealants"],
-    tone: "#121810",
+    tone: "var(--raised)",
     featured: true,
     furniture: [
       { name: "Queen Bed", material: "Cedar", quantity: 1, unitPriceExGst: 95_000, hotspot: { x: -0.8, y: 0.6, z: -1.5 } },
@@ -406,7 +426,7 @@ const hospitalSeeds: DesignSeed[] = [
     deliveryDays: 35,
     features: ["Patient bed frame package", "Overbed table", "Attendant sofa"],
     specs: ["Antimicrobial laminates", "Rounded edges"],
-    tone: "#101418",
+    tone: "var(--raised)",
     featured: true,
     furniture: [
       { name: "Patient Bed Unit", material: "Steel + laminate", quantity: 1, unitPriceExGst: 1_20_000, hotspot: { x: -0.5, y: 0.7, z: -1.2 } },
@@ -502,7 +522,7 @@ const schoolSeeds: DesignSeed[] = [
     deliveryDays: 49,
     features: ["Student desks", "Teacher station", "Storage wall"],
     specs: ["Class size 30–36", "Stackable seating option"],
-    tone: "#16140e",
+    tone: "var(--raised)",
     featured: true,
     furniture: [
       { name: "Student Desk", material: "Laminate + steel", quantity: 36, unitPriceExGst: 9_500, hotspot: { x: 0, y: 0.6, z: 0.2 } },
@@ -597,7 +617,7 @@ const officeSeeds: DesignSeed[] = [
     deliveryDays: 56,
     features: ["Modular desks", "Meeting pods", "Reception set"],
     specs: ["12–24 seats", "Cable trays included"],
-    tone: "#14121a",
+    tone: "var(--raised)",
     featured: true,
     furniture: [
       { name: "Bench Desk Module", material: "Laminate + steel", quantity: 6, unitPriceExGst: 85_000, hotspot: { x: 0, y: 0.7, z: 0 } },

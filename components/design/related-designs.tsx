@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 
 import { getDesignAtmosphere } from "@/lib/design-atmosphere";
@@ -13,32 +14,42 @@ export function RelatedDesigns({ designs }: RelatedDesignsProps) {
   if (designs.length === 0) return null;
 
   return (
-    <section className="border-t border-white/5 py-16 md:py-24">
+    <section className="border-t border-border py-10 md:py-14">
       <div className="mx-auto max-w-7xl px-5 md:px-8">
-        <p className="text-xs uppercase tracking-[0.24em] text-accent">
+        <p className="text-xs uppercase tracking-[0.24em] text-text">
           Related
         </p>
-        <h2 className="mt-2 font-display text-3xl text-foreground md:text-4xl">
+        <h2 className="mt-2 font-display text-3xl text-text md:text-4xl">
           More in this category
         </h2>
 
-        <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {designs.map((design) => (
+        <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {designs.slice(0, 3).map((design) => (
             <li key={design._id}>
               <Link
                 href={`/category/${design.categorySlug}/${design.slug}`}
-                className="group block overflow-hidden rounded-2xl border border-white/8 bg-surface transition-colors hover:border-accent/40"
+                className="group block overflow-hidden rounded-2xl border border-border bg-card transition-colors hover:border-accent/40"
                 data-cursor="magnetic"
               >
                 <div
-                  className="aspect-[16/10]"
+                  className="relative aspect-[16/10]"
                   style={{ background: getDesignAtmosphere(design) }}
-                />
+                >
+                  {design.heroImage?.url && (
+                    <Image
+                      src={design.heroImage.url}
+                      alt={design.heroImage.alt || design.title}
+                      fill
+                      sizes="(max-width: 768px) 100vw, 33vw"
+                      className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                    />
+                  )}
+                </div>
                 <div className="p-5">
-                  <p className="text-[10px] uppercase tracking-[0.16em] text-accent">
+                  <p className="text-[10px] uppercase tracking-[0.16em] text-text">
                     {design.styleTag}
                   </p>
-                  <h3 className="mt-1 font-display text-xl text-foreground group-hover:text-accent">
+                  <h3 className="mt-1 font-display text-xl text-text group-hover:text-text">
                     {design.title}
                   </h3>
                   <p className="mt-2 text-xs text-muted">

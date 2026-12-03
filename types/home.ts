@@ -18,6 +18,10 @@ export type FeaturedProject = {
   /** CSS atmosphere tokens used until real imagery is in Sanity. */
   beforeTone: string;
   afterTone: string;
+  /** Real before photo — slider only when both before and after exist. */
+  beforeImage?: string;
+  /** Optional furnished photo for the "after" side. */
+  afterImage?: string;
   span: "large" | "medium" | "tall";
 };
 

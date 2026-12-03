@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 
 import { DesignDetailView } from "@/components/design/design-detail-view";
 import { RelatedDesigns } from "@/components/design/related-designs";
+import { OrderJourney } from "@/components/journey/order-journey";
+import { estimateDelivery } from "@/lib/delivery";
 import {
   getAllDesignPaths,
   getCategoryBySlug,
@@ -44,14 +45,28 @@ export default async function DesignDetailPage({ params }: PageProps) {
   }
 
   const related = await getRelatedDesigns(category.slug, design.slug);
+  const journeySteps = estimateDelivery(
+    design.furniture.map((item) => ({
+      id: item.id,
+      name: item.name,
+      quantity: item.quantity,
+      leadTimeDays: item.leadTimeDays,
+    })),
+    design.categorySlug,
+    "metro",
+  ).steps;
 
   return (
-    <div className="relative pb-20">
-      <div className="mx-auto max-w-7xl px-5 pt-6 md:px-8">
+    <div className="relative pb-24 md:pb-8">
+      <div className="mx-auto max-w-[1600px] px-4 pt-3 sm:px-6 md:px-8 md:pt-4 xl:px-10">
         <nav aria-label="Breadcrumb" className="text-xs text-muted">
           <ol className="flex flex-wrap items-center gap-2">
             <li>
-              <Link href="/#categories" className="hover:text-accent">
+              <Link
+                href="/#categories"
+                prefetch={false}
+                className="hover:text-text"
+              >
                 Categories
               </Link>
             </li>
@@ -59,26 +74,24 @@ export default async function DesignDetailPage({ params }: PageProps) {
             <li>
               <Link
                 href={`/category/${category.slug}`}
-                className="hover:text-accent"
+                className="hover:text-text"
               >
                 {category.title}
               </Link>
             </li>
             <li aria-hidden>/</li>
-            <li className="text-foreground">{design.title}</li>
+            <li className="text-text">{design.title}</li>
           </ol>
         </nav>
       </div>
 
-      <Suspense
-        fallback={
-          <div className="mx-auto max-w-7xl px-5 py-16 text-sm text-muted md:px-8">
-            Loading design…
-          </div>
-        }
-      >
-        <DesignDetailView design={design} />
-      </Suspense>
+      <DesignDetailView design={design} />
+      <OrderJourney
+        title={`Journey for ${design.title}`}
+        subtitle="Personalised from this package’s items — updates further when you change quantities in the cost panel."
+        steps={journeySteps}
+        compact
+      />
       <RelatedDesigns designs={related} />
     </div>
   );

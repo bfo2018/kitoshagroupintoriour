@@ -1,43 +1,62 @@
 @import "tailwindcss";
-@import "lenis/dist/lenis.css";
 
-/* -------------------------------------------------------------------------- */
-/* Design tokens — dark luxury theme                                          */
-/* -------------------------------------------------------------------------- */
+:root,
+[data-theme="ivory"] {
+  --bg: #F6F1E9;
+  --card: #FFFFFF;
+  --raised: #EFE8DC;
+  --text: #1F2A24;
+  --muted: #5E6A63;
+  --accent: #1F5A44;
+  --accent-ink: #FFFFFF;
+  /* Darkened from #B8893B for WCAG AA on bg/card */
+  --price: #8A6428;
+  --border: #E2D9C9;
+  --scrim: linear-gradient(to top, rgba(20, 30, 25, 0.65), transparent);
+  /* Light text over dark image scrims (not used as page body text) */
+  --on-scrim: #F5EFE4;
+  --on-scrim-muted: #D5E0D8;
+  --ring: var(--accent);
+  --radius: 0.75rem;
+}
 
-:root {
-  --background: #0b0b0c;
-  --surface: #141416;
-  --foreground: #f5f2ec;
-  --muted: #9a958c;
-  --accent: #c8a96a;
-  --copper: #b87333;
-  --border: rgba(245, 242, 236, 0.08);
-  --ring: #c8a96a;
+[data-theme="teal"] {
+  --bg: #1E4D4F;
+  --card: #296264;
+  --raised: #327073;
+  --text: #F5EFE4;
+  /* Lightened from #B9CFC9 for WCAG AA on card/raised */
+  --muted: #D5EBE5;
+  --accent: #F2B66D;
+  --accent-ink: #1B2F30;
+  --price: #FFD9A0;
+  --border: rgba(245, 239, 228, 0.14);
+  --scrim: linear-gradient(to top, rgba(10, 30, 32, 0.75), transparent);
+  --on-scrim: #F5EFE4;
+  --on-scrim-muted: #D5EBE5;
+  --ring: var(--accent);
   --radius: 0.75rem;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-surface: var(--surface);
-  --color-foreground: var(--foreground);
+  --color-bg: var(--bg);
+  --color-card: var(--card);
+  --color-raised: var(--raised);
+  --color-text: var(--text);
   --color-muted: var(--muted);
   --color-accent: var(--accent);
-  --color-copper: var(--copper);
+  --color-accent-ink: var(--accent-ink);
+  --color-price: var(--price);
   --color-border: var(--border);
+  --color-on-scrim: var(--on-scrim);
+  --color-on-scrim-muted: var(--on-scrim-muted);
   --color-ring: var(--ring);
-
   --font-sans: var(--font-inter);
   --font-display: var(--font-fraunces);
-
   --radius-lg: var(--radius);
   --radius-md: calc(var(--radius) - 2px);
   --radius-sm: calc(var(--radius) - 4px);
 }
-
-/* -------------------------------------------------------------------------- */
-/* Base                                                                       */
-/* -------------------------------------------------------------------------- */
 
 *,
 *::before,
@@ -46,63 +65,102 @@
 }
 
 html {
-  scroll-behavior: auto; /* Lenis owns smooth scroll */
+  scroll-behavior: smooth;
 }
 
-html.has-custom-cursor,
-html.has-custom-cursor * {
-  cursor: none !important;
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    transition: background-color 200ms ease, color 200ms ease;
+  }
+
+  body {
+    transition: background-color 200ms ease, color 200ms ease;
+  }
 }
 
 body {
   min-height: 100dvh;
-  background: var(--background);
-  color: var(--foreground);
+  background: var(--bg);
+  color: var(--text);
   font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
 }
 
-/* Soft atmospheric wash behind content */
-body::before {
-  content: "";
-  pointer-events: none;
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  background:
-    radial-gradient(ellipse 80% 50% at 15% -10%, rgba(200, 169, 106, 0.08), transparent 55%),
-    radial-gradient(ellipse 60% 40% at 90% 10%, rgba(184, 115, 51, 0.06), transparent 50%),
-    radial-gradient(ellipse 70% 50% at 50% 100%, rgba(20, 20, 22, 0.9), transparent 60%),
-    var(--background);
-}
-
 ::selection {
   background: color-mix(in srgb, var(--accent) 35%, transparent);
-  color: var(--foreground);
+  color: var(--text);
 }
 
-/* Editorial display headings */
 .font-display {
   font-family: var(--font-fraunces), ui-serif, Georgia, serif;
   font-optical-sizing: auto;
 }
 
-/* Glassmorphism utility for interactive cards (not hero chrome) */
 .glass {
-  background: color-mix(in srgb, var(--surface) 72%, transparent);
-  border: 1px solid rgba(245, 242, 236, 0.08);
+  background: color-mix(in srgb, var(--card) 80%, transparent);
+  border: 1px solid var(--border);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
 }
 
-/* Film grain — CSS noise via repeating SVG */
+/* Text-over-image scrim */
+.scrim {
+  background: var(--scrim);
+}
+
+/* Image frame — placeholder + border + hover zoom */
+.img-frame {
+  background: var(--raised);
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  overflow: hidden;
+  transition: border-color 250ms ease;
+}
+
+.img-frame img,
+.img-frame picture img {
+  transition: transform 250ms ease;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .group:hover .img-frame,
+  .img-frame:hover {
+    border-color: var(--accent);
+  }
+
+  .group:hover .img-frame img,
+  .img-frame:hover img {
+    transform: scale(1.03);
+  }
+}
+
+/* Pin pulse in accent colour */
+@keyframes pin-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 8px color-mix(in srgb, var(--accent) 0%, transparent);
+  }
+}
+
+.pin-pulse {
+  animation: pin-pulse 2s ease-out infinite;
+}
+
 .film-grain {
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   background-repeat: repeat;
   background-size: 180px 180px;
-  animation: grain-shift 1.2s steps(2) infinite;
+}
+
+@media (prefers-reduced-motion: no-preference) and (min-width: 768px) {
+  .film-grain {
+    animation: grain-shift 1.2s steps(2) infinite;
+  }
 }
 
 @keyframes grain-shift {
@@ -123,34 +181,11 @@ body::before {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .film-grain {
-    animation: none;
-  }
-
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
-}
-
-/* Focus visibility for WCAG AA */
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
 
-/* Lenis root helper */
-html.lenis,
-html.lenis body {
-  height: auto;
-}
-
-/* Client logo marquee */
 @keyframes marquee {
   from {
     transform: translateX(0);
@@ -164,8 +199,462 @@ html.lenis body {
   animation: marquee 42s linear infinite;
 }
 
+/* Choose-your-space stage atmosphere */
+@keyframes space-wave-drift {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes space-ripple {
+  0% {
+    transform: scale(0.82);
+    opacity: 0.5;
+  }
+  70% {
+    opacity: 0.12;
+  }
+  100% {
+    transform: scale(1.35);
+    opacity: 0;
+  }
+}
+
+@keyframes space-orb-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(12px, -18px, 0);
+  }
+}
+
+@keyframes space-orb-float-alt {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(-16px, 14px, 0);
+  }
+}
+
+@keyframes space-sheen {
+  0% {
+    transform: translateX(-120%) skewX(-18deg);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.35;
+  }
+  42% {
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(160%) skewX(-18deg);
+    opacity: 0;
+  }
+}
+
+@keyframes space-rail-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.space-wave-layer {
+  position: absolute;
+  left: -10%;
+  width: 220%;
+  height: 100%;
+  animation: space-wave-drift 14s linear infinite;
+}
+
+.space-wave-layer-slow {
+  animation-duration: 22s;
+  animation-direction: reverse;
+}
+
+.space-wave-layer-fast {
+  animation-duration: 10s;
+}
+
+.space-ripple {
+  position: absolute;
+  inset: -8%;
+  border-radius: 2rem;
+  border: 1px solid color-mix(in oklab, var(--accent) 40%, transparent);
+  pointer-events: none;
+  animation: space-ripple 5.5s ease-out infinite;
+}
+
+.space-ripple-delay-1 {
+  animation-delay: 1.8s;
+}
+
+.space-ripple-delay-2 {
+  animation-delay: 3.6s;
+}
+
+.space-orb {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(28px);
+  pointer-events: none;
+  animation: space-orb-float 9s ease-in-out infinite;
+}
+
+.space-orb-alt {
+  animation-name: space-orb-float-alt;
+  animation-duration: 11s;
+}
+
+.space-sheen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 35%,
+    color-mix(in oklab, var(--on-scrim) 28%, transparent) 50%,
+    transparent 65%
+  );
+  pointer-events: none;
+  animation: space-sheen 7s ease-in-out infinite;
+}
+
+.space-rail-progress {
+  transform-origin: left center;
+  animation: space-rail-progress 4.5s linear forwards;
+}
+
+/* Order journey story scenes */
+@keyframes journey-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes journey-arm {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(-12deg);
+  }
+}
+
+@keyframes journey-talk {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes journey-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scale(1.12);
+    opacity: 1;
+  }
+}
+
+@keyframes journey-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes journey-drive {
+  0% {
+    transform: translateX(-18px);
+  }
+  100% {
+    transform: translateX(22px);
+  }
+}
+
+@keyframes journey-wheel {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes journey-carry {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(10px);
+  }
+}
+
+@keyframes journey-smoke {
+  0% {
+    transform: translateY(0) scale(1);
+    opacity: 0.3;
+  }
+  100% {
+    transform: translateY(-14px) scale(1.4);
+    opacity: 0;
+  }
+}
+
+@keyframes journey-check {
+  0% {
+    stroke-dashoffset: 48;
+  }
+  40%,
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes journey-blink {
+  0%,
+  100% {
+    opacity: 0.2;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@keyframes journey-dust {
+  0% {
+    transform: translateX(0);
+    opacity: 0.4;
+  }
+  100% {
+    transform: translateX(-10px);
+    opacity: 0;
+  }
+}
+
+@keyframes journey-flow {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: translateY(-50%) scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-50%) scale(1.15);
+  }
+}
+
+.journey-bob {
+  animation: journey-bob 2.4s ease-in-out infinite;
+  transform-origin: center bottom;
+}
+
+.journey-bob-delay {
+  animation: journey-bob 2.4s ease-in-out 0.4s infinite;
+  transform-origin: center bottom;
+}
+
+.journey-arm {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: journey-arm 2s ease-in-out infinite;
+}
+
+.journey-talk {
+  animation: journey-talk 2.2s ease-in-out infinite;
+}
+
+.journey-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: journey-pulse 1.8s ease-in-out infinite;
+}
+
+.journey-spin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: journey-spin 4s linear infinite;
+}
+
+.journey-drive {
+  animation: journey-drive 4.5s ease-in-out infinite alternate;
+}
+
+.journey-wheel {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: journey-wheel 1s linear infinite;
+}
+
+.journey-carry {
+  animation: journey-carry 3.2s ease-in-out infinite;
+}
+
+.journey-smoke {
+  animation: journey-smoke 2.8s ease-out infinite;
+}
+
+.journey-smoke-delay {
+  animation: journey-smoke 2.8s ease-out 0.9s infinite;
+}
+
+.journey-check {
+  stroke-dasharray: 48;
+  animation: journey-check 3s ease-in-out infinite;
+}
+
+.journey-blink {
+  animation: journey-blink 1.6s ease-in-out infinite;
+}
+
+.journey-blink-delay {
+  animation: journey-blink 1.6s ease-in-out 0.5s infinite;
+}
+
+.journey-dust {
+  animation: journey-dust 1.4s ease-out infinite;
+}
+
+.journey-dust-delay {
+  animation: journey-dust 1.4s ease-out 0.4s infinite;
+}
+
+.journey-flow-dot {
+  animation: journey-flow 1.8s ease-in-out infinite;
+}
+
+@keyframes journey-road-dash {
+  to {
+    stroke-dashoffset: -56;
+  }
+}
+
+@keyframes journey-road-pin {
+  0%,
+  100% {
+    box-shadow: 0 0 0 4px color-mix(in oklab, var(--accent) 18%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 7px color-mix(in oklab, var(--accent) 32%, transparent);
+  }
+}
+
+@keyframes journey-road-dash-y {
+  to {
+    background-position: 0 28px;
+  }
+}
+
+.journey-road-dash {
+  animation: journey-road-dash 1.1s linear infinite;
+}
+
+.journey-road-pin {
+  animation: journey-road-pin 2.4s ease-in-out infinite;
+}
+
+@keyframes scroll-reveal-up {
+  from {
+    opacity: 0;
+    transform: translateY(1.25rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.scroll-reveal {
+}
+
+@supports (animation-timeline: view()) {
+  .scroll-reveal {
+    animation: scroll-reveal-up 0.7s ease both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 28%;
+  }
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 280ms;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .animate-marquee {
-    animation: none;
+  html {
+    scroll-behavior: auto;
+  }
+
+  html,
+  body {
+    transition: none !important;
+  }
+
+  .film-grain,
+  .animate-marquee,
+  .scroll-reveal,
+  .pin-pulse,
+  .space-wave-layer,
+  .space-wave-layer-slow,
+  .space-wave-layer-fast,
+  .space-ripple,
+  .space-ripple-delay-1,
+  .space-ripple-delay-2,
+  .space-orb,
+  .space-orb-alt,
+  .space-sheen,
+  .space-rail-progress,
+  .journey-bob,
+  .journey-bob-delay,
+  .journey-arm,
+  .journey-talk,
+  .journey-pulse,
+  .journey-spin,
+  .journey-drive,
+  .journey-wheel,
+  .journey-carry,
+  .journey-smoke,
+  .journey-smoke-delay,
+  .journey-check,
+  .journey-blink,
+  .journey-blink-delay,
+  .journey-dust,
+  .journey-dust-delay,
+  .journey-flow-dot,
+  .journey-road-dash,
+  .journey-road-pin {
+    animation: none !important;
+  }
+
+  .img-frame img,
+  .img-frame picture img {
+    transition: none !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

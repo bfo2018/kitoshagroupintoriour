@@ -1,10 +1,17 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useSearchParams } from "next/navigation";
 
+import { DeliveryEstimateCard } from "@/components/design/delivery-estimate-card";
 import { DesignDetailPanel } from "@/components/design/design-detail-panel";
-import { DesignViewer, type ViewerMode } from "@/components/design/design-viewer";
+import { DesignGallery } from "@/components/design/design-gallery";
+import type { CityTier } from "@/data/journey";
+import {
+  createDefaultSelection,
+  toggleSelectionIncluded,
+  updateSelectionQuantity,
+  type FurnitureSelection,
+} from "@/lib/pricing";
 import { trackCategoryInterest } from "@/lib/personalization";
 import type { Design } from "@/types";
 
@@ -12,57 +19,57 @@ type DesignDetailViewProps = {
   design: Design;
 };
 
-/**
- * Client island coordinating finish state between the 3D viewer and sticky panel.
- */
+/** Interactive design detail — gallery + delivery under images, sticky actions panel. */
 export function DesignDetailView({ design }: DesignDetailViewProps) {
-  const searchParams = useSearchParams();
   const [finishId, setFinishId] = useState(design.finishes[0]?.id ?? "");
   const [activeFurnitureId, setActiveFurnitureId] = useState<string | null>(
     null,
   );
-  const [viewerMode, setViewerMode] = useState<ViewerMode>(
-    searchParams.get("ar") === "1" ? "ar" : "3d",
+  const [cityTier, setCityTier] = useState<CityTier>("metro");
+  const [selection, setSelection] = useState<FurnitureSelection[]>(() =>
+    createDefaultSelection(design.furniture),
   );
-
-  const finish =
-    design.finishes.find((f) => f.id === finishId) ?? design.finishes[0];
 
   useEffect(() => {
     trackCategoryInterest(design.categorySlug, 2);
   }, [design.categorySlug]);
 
   useEffect(() => {
-    if (searchParams.get("ar") === "1") {
-      setViewerMode("ar");
-    }
-  }, [searchParams]);
+    setSelection(createDefaultSelection(design.furniture));
+    setFinishId(design.finishes[0]?.id ?? "");
+    setActiveFurnitureId(null);
+  }, [design._id, design.furniture, design.finishes]);
 
   return (
-    <div className="mx-auto grid max-w-7xl gap-8 px-5 py-10 md:grid-cols-12 md:gap-10 md:px-8 md:py-14">
-      <div className="md:col-span-7 lg:col-span-8">
-        <DesignViewer
+    <div className="mx-auto grid w-full max-w-[1600px] items-start gap-6 px-4 py-5 sm:px-6 md:grid-cols-12 md:gap-8 md:px-8 md:py-6 xl:gap-10 xl:px-10">
+      <div className="min-w-0 space-y-4 md:col-span-7 xl:col-span-8">
+        <DesignGallery
           design={design}
-          finish={finish}
-          mode={viewerMode}
-          onModeChange={setViewerMode}
-          activeHotspotId={activeFurnitureId}
-          onHotspotSelect={setActiveFurnitureId}
-          className="md:min-h-[36rem]"
+          activeFurnitureId={activeFurnitureId}
+          onPinSelect={setActiveFurnitureId}
+        />
+        <DeliveryEstimateCard
+          design={design}
+          selection={selection}
+          cityTier={cityTier}
+          onCityTierChange={setCityTier}
         />
       </div>
-      <div className="md:col-span-5 lg:col-span-4">
+
+      <div className="min-w-0 md:sticky md:top-24 md:col-span-5 xl:col-span-4">
         <DesignDetailPanel
           design={design}
           finishId={finishId}
           onFinishChange={setFinishId}
+          selection={selection}
+          onToggleItem={(id) =>
+            setSelection((prev) => toggleSelectionIncluded(prev, id))
+          }
+          onQuantityChange={(id, qty) =>
+            setSelection((prev) => updateSelectionQuantity(prev, id, qty))
+          }
           activeFurnitureId={activeFurnitureId}
-          onFurnitureSelect={(id) => {
-            setActiveFurnitureId(id);
-            setViewerMode("3d");
-          }}
-          hasModel={Boolean(design.model?.url)}
-          onRequestAr={() => setViewerMode("ar")}
+          onFurnitureSelect={setActiveFurnitureId}
         />
       </div>
     </div>

@@ -7,6 +7,7 @@ import { Hero } from "@/components/home/hero";
 import { HowItWorks } from "@/components/home/how-it-works";
 import { Testimonials } from "@/components/home/testimonials";
 import { WhyUs } from "@/components/home/why-us";
+import { OrderJourney } from "@/components/journey/order-journey";
 import { PersonalizationProvider } from "@/components/providers/personalization-provider";
 import type { Category } from "@/types";
 import type {
@@ -37,8 +38,9 @@ export function PersonalizedHome({
   return (
     <PersonalizationProvider categories={categories}>
       <div className="relative">
-        <Hero categories={categories} />
+        <Hero />
         <CategorySelector categories={categories} />
+        <OrderJourney compact />
         <HowItWorks steps={steps} />
         <FeaturedProjects projects={projects} />
         <WhyUs stats={stats} />

@@ -31,17 +31,17 @@ export function FinishSelector({
                 "group flex items-center gap-2 rounded-full border px-2 py-1.5 pr-3 transition-colors",
                 selected
                   ? "border-accent bg-accent/10"
-                  : "border-white/10 hover:border-white/25",
+                  : "border-border hover:border-accent/40",
               )}
               aria-pressed={selected}
             >
               <span
-                className="h-7 w-7 rounded-full border border-white/20 shadow-inner"
+                className="h-7 w-7 rounded-full border border-border shadow-inner"
                 style={{ backgroundColor: finish.hex }}
                 aria-hidden
               />
               <span className="text-left">
-                <span className="block text-xs text-foreground">
+                <span className="block text-xs text-text">
                   {finish.name}
                 </span>
                 <span className="block text-[10px] capitalize text-muted">

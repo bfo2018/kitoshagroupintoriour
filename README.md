@@ -90,21 +90,42 @@ types/               # Shared domain types
 public/models/       # GLB assets (lazy-loaded later)
 ```
 
-## Design system
+## Themes, journey & content
 
-| Token | Value |
-| --- | --- |
-| Background | `#0B0B0C` |
-| Surface | `#141416` |
-| Text | `#F5F2EC` |
-| Accent (champagne gold) | `#C8A96A` |
-| Secondary (copper) | `#B87333` |
-| Headings | Fraunces |
-| Body | Inter |
+- **Themes:** Ivory (default) and Teal via navbar toggle (`data-theme`, `localStorage`).
+- **Order journey:** editable in `data/journey.ts` (lead times, transit, payment terms — marked PLACEHOLDER).
+- **Trust pages:** `/how-we-work`, `/warranty-and-support`, `/projects`, `/faq` — copy in `data/trust-content.ts`.
+- **BOQ:** `GET /api/boq` returns CSV (exceljs not added yet — ask before enabling XLSX).
+- **Enquiries / site visits:** `POST /api/enquiry` (Resend + honeypot + rate limit).
+- **Shareable quotes:** `/quote/[id]` uses a compact base64 config (Supabase optional later).
+- **Dev helpers:** `/dev/pins` (404 in production).
+
+### Design system — themes
+
+Two themes via `data-theme` on `<html>`. Default **ivory**. Toggle in the navbar; choice is stored in `localStorage` (`kitosha-theme`) and applied with an inline boot script before first paint.
+
+| Token | Ivory (default) | Teal |
+| --- | --- | --- |
+| `--bg` | `#F6F1E9` | `#1E4D4F` |
+| `--card` | `#FFFFFF` | `#296264` |
+| `--raised` | `#EFE8DC` | `#327073` |
+| `--text` | `#1F2A24` | `#F5EFE4` |
+| `--muted` | `#5E6A63` | `#D5EBE5`† |
+| `--accent` | `#1F5A44` | `#F2B66D` |
+| `--accent-ink` | `#FFFFFF` | `#1B2F30` |
+| `--price` | `#8A6428`† | `#FFD9A0` |
+| `--border` | `#E2D9C9` | `rgba(245,239,228,.14)` |
+| `--scrim` | dark green → transparent | dark teal → transparent |
+
+† Adjusted from the original brief for WCAG AA 4.5:1 (ivory price darkened from `#B8893B`; teal muted lightened from `#B9CFC9`).
+
+**Change tokens:** edit `lib/themes.ts` and the matching `[data-theme]` blocks in `app/globals.css`. Tailwind maps them in `@theme inline` as `bg-bg`, `bg-card`, `bg-raised`, `text-text`, `text-muted`, `bg-accent`, `text-accent-ink`, `text-price`, `border-border`.
+
+Typography: **Fraunces** (display) · **Inter** (body).
 
 Currency: Indian formatting (`₹12,50,000`), prices **ex-GST** with **18% GST** breakdown via `lib/format.ts`.
 
-Accessibility: WCAG AA focus rings, `prefers-reduced-motion` disables Lenis, custom cursor, grain animation, and magnetic pull.
+Accessibility: WCAG AA focus rings; `prefers-reduced-motion` disables theme color transitions, grain, marquee, and pin pulse.
 
 ## Scripts
 
@@ -140,6 +161,8 @@ The homepage hero adapts category focus from:
 | `/category/[slug]/[design]` | 3D/gallery/AR (WebXR) viewer, finishes, live price, quote PDF |
 | `/api/assistant` | Streaming Claude design assistant |
 | `/api/catalogue` | Compact catalogue JSON for chat cards |
+
+Theme toggle lives in the navbar (Ivory ↔ Teal).
 
 Content is fetched via typed GROQ in `sanity/queries.ts`. Without Sanity env vars, `lib/data` serves `mock-data.ts` (5–6 designs per category).
 

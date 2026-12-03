@@ -1,7 +1,7 @@
 "use client";
 
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ChevronLeft, ChevronRight, Columns2, X } from "lucide-react";
+import Link from "next/link";
 import { useCallback, useRef, useState } from "react";
 
 import { DesignCard } from "@/components/category/design-card";
@@ -10,7 +10,6 @@ import { formatINR } from "@/lib/format";
 import { getStartingPrice } from "@/lib/pricing";
 import { cn } from "@/lib/utils";
 import type { Design } from "@/types";
-import Link from "next/link";
 
 const MAX_COMPARE = 3;
 
@@ -21,14 +20,11 @@ type DesignCarouselProps = {
 
 export function DesignCarousel({ designs, categoryTitle }: DesignCarouselProps) {
   const scrollerRef = useRef<HTMLDivElement>(null);
-  const reduce = useReducedMotion();
   const [compareMode, setCompareMode] = useState(false);
   const [selected, setSelected] = useState<Design[]>([]);
 
   const scrollByCard = useCallback((direction: -1 | 1) => {
-    const node = scrollerRef.current;
-    if (!node) return;
-    node.scrollBy({ left: direction * 360, behavior: "smooth" });
+    scrollerRef.current?.scrollBy({ left: direction * 360, behavior: "smooth" });
   }, []);
 
   const toggleCompare = (design: Design) => {
@@ -45,14 +41,13 @@ export function DesignCarousel({ designs, categoryTitle }: DesignCarouselProps) 
     <section className="relative py-10 md:py-16" aria-label={`${categoryTitle} designs`}>
       <div className="mx-auto flex max-w-7xl items-end justify-between gap-4 px-5 md:px-8">
         <div>
-          <p className="text-xs uppercase tracking-[0.24em] text-accent">
+          <p className="text-xs uppercase tracking-[0.24em] text-text">
             {designs.length} designs
           </p>
-          <h2 className="mt-2 font-display text-3xl text-foreground md:text-4xl">
+          <h2 className="mt-2 font-display text-3xl text-text md:text-4xl">
             Choose a package
           </h2>
         </div>
-
         <div className="flex items-center gap-2">
           <Button
             type="button"
@@ -66,22 +61,10 @@ export function DesignCarousel({ designs, categoryTitle }: DesignCarouselProps) 
             <Columns2 size={16} />
             {compareMode ? "Exit compare" : "Compare"}
           </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            aria-label="Scroll left"
-            onClick={() => scrollByCard(-1)}
-          >
+          <Button type="button" variant="ghost" size="icon" aria-label="Scroll left" onClick={() => scrollByCard(-1)}>
             <ChevronLeft size={18} />
           </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            aria-label="Scroll right"
-            onClick={() => scrollByCard(1)}
-          >
+          <Button type="button" variant="ghost" size="icon" aria-label="Scroll right" onClick={() => scrollByCard(1)}>
             <ChevronRight size={18} />
           </Button>
         </div>
@@ -94,27 +77,9 @@ export function DesignCarousel({ designs, categoryTitle }: DesignCarouselProps) 
           "snap-x snap-mandatory scroll-px-5 md:scroll-px-8",
           "[scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
         )}
-        style={{
-          perspective: reduce ? undefined : "1200px",
-        }}
       >
-        {designs.map((design, index) => (
-          <motion.div
-            key={design._id}
-            className="snap-start"
-            style={
-              reduce
-                ? undefined
-                : {
-                    transform: `rotateY(${index % 2 === 0 ? -2 : 2}deg)`,
-                    transformStyle: "preserve-3d",
-                  }
-            }
-            initial={reduce ? false : { opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-5%" }}
-            transition={{ delay: index * 0.05, duration: 0.5 }}
-          >
+        {designs.map((design) => (
+          <div key={design._id} className="snap-start">
             <DesignCard
               design={design}
               compareMode={compareMode}
@@ -122,74 +87,101 @@ export function DesignCarousel({ designs, categoryTitle }: DesignCarouselProps) 
               compareDisabled={selected.length >= MAX_COMPARE}
               onToggleCompare={toggleCompare}
             />
-          </motion.div>
+          </div>
         ))}
       </div>
 
-      <AnimatePresence>
-        {selected.length > 0 && (
-          <motion.div
-            initial={{ y: 80, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            exit={{ y: 80, opacity: 0 }}
-            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-background/90 backdrop-blur-xl"
-          >
-            <div className="mx-auto flex max-w-7xl flex-col gap-4 px-5 py-4 md:flex-row md:items-start md:px-8">
-              <div className="flex flex-1 flex-wrap gap-3">
-                {selected.map((design) => (
-                  <div
-                    key={design._id}
-                    className="min-w-[10rem] flex-1 rounded-xl border border-white/10 bg-surface p-3"
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <p className="text-[10px] uppercase tracking-[0.14em] text-accent">
-                          {design.styleTag}
-                        </p>
-                        <p className="font-display text-lg text-foreground">
-                          {design.title}
-                        </p>
-                        <p className="mt-1 text-xs text-muted">
-                          From {formatINR(getStartingPrice(design))} ex-GST
-                        </p>
-                      </div>
-                      <button
-                        type="button"
-                        aria-label={`Remove ${design.title}`}
-                        className="text-muted hover:text-foreground"
-                        onClick={() => toggleCompare(design)}
-                      >
-                        <X size={14} />
-                      </button>
-                    </div>
-                    <Link
-                      href={`/category/${design.categorySlug}/${design.slug}`}
-                      className="mt-3 inline-block text-xs text-accent underline-offset-2 hover:underline"
-                    >
-                      Open →
-                    </Link>
-                  </div>
-                ))}
-                {Array.from({ length: MAX_COMPARE - selected.length }).map(
-                  (_, i) => (
-                    <div
-                      key={`empty-${i}`}
-                      className="flex min-w-[10rem] flex-1 items-center justify-center rounded-xl border border-dashed border-white/10 p-3 text-xs text-muted"
-                    >
-                      Select a design
-                    </div>
-                  ),
-                )}
-              </div>
-              <p className="text-xs text-muted md:max-w-[12rem] md:pt-2">
-                Compare up to {MAX_COMPARE} side by side. Starting prices shown
-                ex-GST.
+      {selected.length > 0 && (
+        <div className="fixed inset-x-0 bottom-0 z-40 max-h-[50dvh] overflow-auto border-t border-border bg-bg/95 backdrop-blur-xl">
+          <div className="mx-auto max-w-7xl px-5 py-4 md:px-8">
+            <div className="mb-3 flex items-center justify-between gap-3">
+              <p className="text-xs uppercase tracking-[0.16em] text-muted">
+                Compare ({selected.length}/{MAX_COMPARE})
               </p>
+              <button
+                type="button"
+                className="text-xs text-muted hover:text-text"
+                onClick={() => {
+                  setSelected([]);
+                  setCompareMode(false);
+                }}
+              >
+                Clear
+              </button>
             </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+            <div className="overflow-x-auto rounded-xl border border-border bg-card">
+              <table className="w-full min-w-[36rem] text-left text-sm">
+                <thead>
+                  <tr className="border-b border-border text-xs uppercase tracking-[0.12em] text-muted">
+                    <th className="p-3 font-medium">Spec</th>
+                    {selected.map((d) => (
+                      <th key={d._id} className="p-3 font-medium text-text">
+                        <div className="flex items-start justify-between gap-2">
+                          <span>{d.title}</span>
+                          <button
+                            type="button"
+                            aria-label={`Remove ${d.title}`}
+                            onClick={() => toggleCompare(d)}
+                          >
+                            <X size={14} />
+                          </button>
+                        </div>
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr className="border-b border-border">
+                    <td className="p-3 text-muted">Price (ex-GST)</td>
+                    {selected.map((d) => (
+                      <td key={d._id} className="p-3 text-price">
+                        {formatINR(getStartingPrice(d))}
+                      </td>
+                    ))}
+                  </tr>
+                  <tr className="border-b border-border">
+                    <td className="p-3 text-muted">Items</td>
+                    {selected.map((d) => (
+                      <td key={d._id} className="p-3 text-text">
+                        {d.furniture.length}
+                      </td>
+                    ))}
+                  </tr>
+                  <tr className="border-b border-border">
+                    <td className="p-3 text-muted">Delivery</td>
+                    {selected.map((d) => (
+                      <td key={d._id} className="p-3 text-text">
+                        {d.deliveryTimeline}
+                      </td>
+                    ))}
+                  </tr>
+                  <tr className="border-b border-border">
+                    <td className="p-3 text-muted">Key specs</td>
+                    {selected.map((d) => (
+                      <td key={d._id} className="p-3 text-xs text-muted">
+                        {d.specs.slice(0, 2).join(" · ") || "—"}
+                      </td>
+                    ))}
+                  </tr>
+                  <tr>
+                    <td className="p-3 text-muted">Open</td>
+                    {selected.map((d) => (
+                      <td key={d._id} className="p-3">
+                        <Link
+                          href={`/category/${d.categorySlug}/${d.slug}`}
+                          className="text-text underline-offset-2 hover:underline"
+                        >
+                          View →
+                        </Link>
+                      </td>
+                    ))}
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 }
